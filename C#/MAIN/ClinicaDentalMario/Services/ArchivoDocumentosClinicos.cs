@@ -1,4 +1,4 @@
-using ClinicaDentalMario.Models;
+﻿using ClinicaDentalMario.Models;
 using System.IO;
 using System.Text.Json;
 
@@ -56,7 +56,7 @@ public sealed class ArchivoDocumentosClinicos
                 if (documento.Id != id) throw new InvalidDataException("Identificador inconsistente.");
                 if (idPaciente is null || documento.IdPaciente == idPaciente) documentos.Add(documento);
             }
-            catch (Exception ex) when (ex is IOException or JsonException or ArgumentException or UnauthorizedAccessException)
+            catch (Exception ex) when (ex is IOException or InvalidDataException or JsonException or ArgumentException or UnauthorizedAccessException)
             {
                 omitidos++;
             }

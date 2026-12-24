@@ -1,4 +1,4 @@
-using ClinicaDentalMario.Common;
+﻿using ClinicaDentalMario.Common;
 using ClinicaDentalMario.Models;
 using ClinicaDentalMario.Services;
 
@@ -122,6 +122,18 @@ try
     File.WriteAllText(Path.Combine(carpeta, idInvalido.ToString("N"), "datos.json"), "{truncado");
     Verificar(archivo.Listar().ArchivosOmitidos == 1 && archivo.Listar().Documentos.Count == 2,
         "Un archivo dañado no oculta los demás documentos.");
+    string rutaJsonInvalido = Path.Combine(carpeta, idInvalido.ToString("N"), "datos.json");
+    File.WriteAllText(rutaJsonInvalido, "null");
+    var lecturaNula = archivo.Listar();
+    Verificar(lecturaNula.ArchivosOmitidos == 1 && lecturaNula.Documentos.Count == 2,
+        "Un documento nulo no oculta los demás documentos.");
+
+    string rutaJsonValido = Path.Combine(carpeta, ejemplo.Id.ToString("N"), "datos.json");
+    File.Copy(rutaJsonValido, rutaJsonInvalido, overwrite: true);
+    var lecturaIdInconsistente = archivo.Listar();
+    Verificar(lecturaIdInconsistente.ArchivosOmitidos == 1 && lecturaIdInconsistente.Documentos.Count == 2,
+        "Un identificador distinto al de su carpeta no oculta los demás documentos.");
+
     var actualizada = configuracion with { Clinica = "Clínica actualizada", Telefono = "5678" };
     archivo.GuardarConfiguracion(actualizada);
     Verificar(new ArchivoDocumentosClinicos(carpeta).LeerConfiguracion() == actualizada, "Los cambios de clínica sobreviven al reinicio.");
